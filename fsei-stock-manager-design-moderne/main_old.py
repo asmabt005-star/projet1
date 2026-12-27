@@ -13,7 +13,20 @@ import db
 BASE=Path(__file__).parent
 @asynccontextmanager
 async def lifespan(app):
-    db.init(); yield
+    db.init()
+
+    admin_user = os.getenv("FSEI_ADMIN_USERNAME", "admin")
+    admin_password = os.getenv("FSEI_ADMIN_PASSWORD")
+
+    if admin_password:
+        users = db.query(
+            "SELECT id FROM users WHERE username=?",
+            (admin_user,)
+        )
+        if not users:
+            db.add_user(admin_user, admin_password, "admin")
+
+    yield
 app=FastAPI(title='FSEI Stock Manager',lifespan=lifespan,docs_url=None,redoc_url=None,openapi_url=None)
 app.add_middleware(SessionMiddleware,secret_key=os.getenv('FSEI_SECRET') or secrets.token_hex(32),https_only=os.getenv('FSEI_HTTPS')=='1',same_site='lax',max_age=28800)
 app.mount('/static',StaticFiles(directory=BASE/'static'),name='static')
