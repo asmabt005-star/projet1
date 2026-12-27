@@ -79,7 +79,7 @@ def add_user(username,password,role,uid=None):
         if uid is not None: require_role(c,uid,('admin',))
         c.execute('INSERT INTO users(username,password,role) VALUES(?,?,?)',(username,hash_password(password),role))
         if uid is not None: audit(c,uid,'COMPTE',username)
- def add_magasin(uid,code,nom,localisation):
+def add_magasin(uid,code,nom,localisation):
     with transaction() as c:
         require_role(c,uid,('admin','magasinier'))
         c.execute('INSERT INTO magasins(code,nom,localisation) VALUES(?,?,?)',(required(code,'Code',40),required(nom,'Nom'),required(localisation,'Localisation'))); audit(c,uid,'MAGASIN',code)
